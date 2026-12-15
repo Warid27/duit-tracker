@@ -16,7 +16,8 @@ export function TransactionItem({
   onDelete?: (tx: TxDetail) => void
 }) {
   const sign = tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''
-  const amountClass = tx.type === 'income' ? 'text-sage' : tx.type === 'expense' ? 'text-ink' : 'text-indigo'
+  const amountClass =
+    tx.type === 'income' ? 'text-income' : tx.type === 'expense' ? 'text-ink' : 'text-indigo'
   return (
     <li className="group flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5">
       <CategoryDot color={tx.categoryColor} />

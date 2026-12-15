@@ -32,6 +32,11 @@ export default tseslint.config(
     languageOptions: { globals: {} },
   },
   {
+    // Service worker (plain JS, served as-is from public/).
+    files: ['public/sw.js'],
+    languageOptions: { globals: { ...globals.serviceworker } },
+  },
+  {
     // Node-side files: config, scripts, tests.
     files: ['scripts/**/*.{ts,mts}', 'tests/**/*.ts', '*.config.ts', 'drizzle.config.ts', 'eslint.config.js'],
     languageOptions: { globals: { ...globals.node } },

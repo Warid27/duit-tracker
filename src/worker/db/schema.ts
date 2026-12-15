@@ -187,6 +187,28 @@ export const budgets = sqliteTable(
   ],
 )
 
+export const goals = sqliteTable(
+  'goals', // savings targets ("Target"); money is tracked on the goal itself, not moved between wallets
+  {
+    id: pk(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    targetAmount: integer('target_amount').notNull(),
+    savedAmount: integer('saved_amount').notNull().default(0),
+    color: text('color').notNull(),
+    deadline: text('deadline'), // YYYY-MM-DD or null
+    isArchived: integer('is_archived', { mode: 'boolean' }).notNull().default(false),
+    createdAt: text('created_at').notNull().default(nowIso),
+  },
+  (t) => [
+    index('goals_user_idx').on(t.userId),
+    check('goal_target_pos', sql`${t.targetAmount} > 0`),
+    check('goal_saved_nonneg', sql`${t.savedAmount} >= 0`),
+  ],
+)
+
 export type User = typeof users.$inferSelect
 export type Session = typeof sessions.$inferSelect
 export type Wallet = typeof wallets.$inferSelect
@@ -195,3 +217,4 @@ export type Tag = typeof tags.$inferSelect
 export type TransactionRow = typeof transactions.$inferSelect
 export type Budget = typeof budgets.$inferSelect
 export type RecurringRule = typeof recurringRules.$inferSelect
+export type Goal = typeof goals.$inferSelect

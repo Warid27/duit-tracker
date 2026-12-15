@@ -52,7 +52,7 @@ Aplikasi web pribadi yang membuat **mencatat pengeluaran secepat mungkin (≤ 3 
 
 ### 1.6 Tambahan dari Spec Ini (ringan, sudah termasuk)
 
-- PWA manifest (bisa "Add to Home Screen", tampil fullscreen). **Tanpa** service worker/offline.
+- PWA manifest (bisa "Add to Home Screen", tampil standalone) **dan** service worker: app shell + data terakhir tetap terbuka saat offline, transaksi baru diantrikan di perangkat (lihat §12.7). _(Diperbarui Des 2026.)_
 - Toggle `REGISTRATION_ENABLED` supaya pendaftaran bisa ditutup setelah akun pemilik dibuat.
 - Undo 5 detik setelah menyimpan transaksi.
 - Insight sederhana: rata-rata harian, proyeksi akhir bulan, perbandingan bulan lalu, top jenis pengeluaran.
@@ -849,7 +849,7 @@ Pastikan kontras teks ≥ WCAG AA.
 
 ### 12.7 PWA
 
-`public/manifest.webmanifest`: `name: "duit"`, `short_name: "duit"`, `display: "standalone"`, `start_url: "/"`, `background_color: #F5F1EA`, `theme_color: #F5F1EA`, ikon 192 & 512 PNG (maskable). Placeholder ikon dibuat dari SVG sederhana (huruf "d" di lingkaran sage); boleh di-generate sekali dengan script Node dan PNG-nya di-commit. Tidak ada service worker.
+`public/manifest.webmanifest`: `name: "duit"`, `short_name: "duit"`, `display: "standalone"`, `start_url: "/"`, `background_color: #F5F1EA`, `theme_color: #F5F1EA`, ikon 192 & 512 PNG (maskable). Placeholder ikon dibuat dari SVG sederhana (huruf "d" di lingkaran sage); boleh di-generate sekali dengan script Node dan PNG-nya di-commit. **Pembaruan Des 2026:** ada `public/sw.js` (precache shell, network-first untuk navigasi dan `GET /api/*`, cache dibersihkan saat logout), outbox offline untuk transaksi baru, ikon maskable, dan tombol pasang via `beforeinstallprompt`.
 
 ---
 
@@ -1230,3 +1230,11 @@ Setiap fase: commit ke `main` dengan Conventional Commit, dan gate lokal hijau: 
 ## 18. Di Luar Lingkup v1 (ide berikutnya, JANGAN dikerjakan)
 
 Dark mode · reorder drag-and-drop · split transaksi · lampiran struk · target tabungan · share dengan pasangan · impor CSV bank · notifikasi harian · service worker/offline · hapus akun · lupa password via email.
+
+## Lampiran: Pembaruan MVP (Des 2026)
+
+- **Catat cepat (chat-to-track):** `POST /api/ai/parse {text}` → `{drafts[], source: 'ai'|'rules'}`. Parser aturan (`src/shared/domain/quick-entry.ts`) selalu jalan dan dipakai juga di HP saat offline; Workers AI (Gemma 4) memperhalus bila tersedia. Draft selalu dicek pengguna sebelum disimpan.
+- **Struk:** `POST /api/ai/receipt {image: data URI ≤ ~1 MB}` → satu draft total belanja.
+- **Saran bulanan:** `GET /api/ai/insight?tone=santai|tegas|bijak&month=` → teks 2–3 kalimat; fallback aturan.
+- **Target tabungan:** tabel `goals` (migrasi `0001_goals.sql`), `GET/POST /api/goals`, `PATCH/DELETE /api/goals/:id`, `POST /api/goals/:id/contribute {amount ±}`. Isi target tidak memindahkan saldo dompet.
+- Semua endpoint AI dibatasi 60 panggilan per pengguna per 15 menit.

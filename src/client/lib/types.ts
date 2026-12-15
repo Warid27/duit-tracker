@@ -146,3 +146,35 @@ export interface BootstrapData {
   todayExpense: number
   monthExpense: number
 }
+
+export interface Goal {
+  id: string
+  name: string
+  targetAmount: number
+  savedAmount: number
+  color: PaletteColor | string
+  deadline: string | null
+  isArchived: boolean
+  createdAt: string
+}
+
+export interface QuickDraft {
+  type: 'income' | 'expense'
+  amount: number
+  note: string
+  categoryId: string | null
+  walletId: string | null
+  occurredOn: string
+}
+
+export interface ParseResult {
+  drafts: QuickDraft[]
+  source: 'ai' | 'rules'
+}
+
+export interface InsightResult {
+  month: string
+  tone: 'santai' | 'tegas' | 'bijak'
+  text: string
+  source: 'ai' | 'rules'
+}
