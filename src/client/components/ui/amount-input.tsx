@@ -8,14 +8,18 @@ export function AmountInput({
   allowNegative = false,
   placeholder = '0',
   autoFocus = false,
+  compact = false,
 }: {
   value: number | null
   onChange: (v: number | null) => void
   allowNegative?: boolean
   placeholder?: string
   autoFocus?: boolean
+  compact?: boolean
 }) {
-  const [text, setText] = useState(() => (value == null ? '' : String(value)))
+  const [text, setText] = useState(() =>
+    value == null ? '' : (value < 0 ? '-' : '') + formatDigitsGrouping(String(Math.abs(value))),
+  )
 
   function handleInput(raw: string) {
     let cleaned = raw.replace(/[^\d-]/g, '')
@@ -28,14 +32,20 @@ export function AmountInput({
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 focus-within:border-ink">
-      <span className="font-display text-lg font-semibold text-muted">Rp</span>
+    <div
+      className={`flex items-center gap-2 rounded-xl border border-line bg-surface focus-within:border-pine ${
+        compact ? 'px-2.5 py-1' : 'px-3 py-2'
+      }`}
+    >
+      <span className={`font-display font-semibold text-muted ${compact ? 'text-sm' : 'text-lg'}`}>Rp</span>
       <input
         dir="ltr"
         inputMode={allowNegative ? 'text' : 'numeric'}
         enterKeyHint="done"
         autoComplete="off"
-        className="w-full bg-transparent text-right font-display text-2xl font-semibold tabular-nums text-ink outline-none"
+        className={`w-full bg-transparent text-right font-display font-semibold tabular-nums text-ink outline-none ${
+          compact ? 'text-base' : 'text-2xl'
+        }`}
         value={text}
         placeholder={placeholder}
         autoFocus={autoFocus}

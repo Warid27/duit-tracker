@@ -127,6 +127,15 @@ jobs:
           echo "Delete stale D1 binding HTTP: $DEL_CODE"
           head -c 300 /tmp/del.json; echo
 
+      # Create/upgrade tables in the production D1 database. Wrangler tracks
+      # applied files in d1_migrations, so this only runs new migrations.
+      - name: Apply D1 migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CI: 'true'
+        run: pnpm exec wrangler d1 migrations apply DB --remote
+
       - name: Deploy to Cloudflare Workers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

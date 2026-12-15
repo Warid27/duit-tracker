@@ -4,12 +4,14 @@ import { createDb, type Db } from './db/client'
 import { onError } from './middleware/error-handler'
 import { originCheck } from './middleware/origin-check'
 import { securityHeaders } from './middleware/security-headers'
+import { aiRoute } from './routes/ai.route'
 import { authRoute } from './routes/auth.route'
 import { bootstrapRoute } from './routes/bootstrap.route'
 import { budgetsRoute } from './routes/budgets.route'
 import { categoriesRoute } from './routes/categories.route'
 import { configRoute } from './routes/config.route'
 import { exportRoute } from './routes/export.route'
+import { goalsRoute } from './routes/goals.route'
 import { recurringRoute } from './routes/recurring.route'
 import { reportsRoute } from './routes/reports.route'
 import { tagsRoute } from './routes/tags.route'
@@ -43,6 +45,8 @@ export function createApp() {
   api.route('/recurring', recurringRoute)
   api.route('/reports', reportsRoute)
   api.route('/export', exportRoute)
+  api.route('/goals', goalsRoute)
+  api.route('/ai', aiRoute)
 
   app.route('/api', api)
 

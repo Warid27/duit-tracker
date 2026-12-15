@@ -2,6 +2,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { registerServiceWorker } from './lib/pwa'
 import './styles/index.css'
 
 const el = document.getElementById('root')
@@ -12,3 +13,5 @@ createRoot(el).render(
     <App />
   </StrictMode>,
 )
+
+registerServiceWorker()

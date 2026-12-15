@@ -30,6 +30,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body = json as { data?: T; error?: { code: string; message: string; details?: unknown } }
   if (!res.ok || body.error) {
     const err = body.error ?? { code: 'INTERNAL', message: 'Terjadi kesalahan.' }
+    // @hono/zod-validator answers with a raw ZodError; show its first message.
+    if ((err as { name?: string }).name === 'ZodError') {
+      let message = 'Input tidak valid.'
+      try {
+        const issues = JSON.parse(err.message) as { message?: string }[]
+        message = issues[0]?.message ?? message
+      } catch {
+        /* keep the generic message */
+      }
+      throw new ApiError('VALIDATION_ERROR', message, res.status)
+    }
     throw new ApiError(err.code, err.message, res.status, err.details)
   }
   return body.data as T

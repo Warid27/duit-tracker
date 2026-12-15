@@ -9,6 +9,7 @@ import { AmountInput } from '@/components/ui/amount-input'
 import { Button, Field, Input, Select } from '@/components/ui/primitives'
 import { CategoryChips } from '@/features/categories/category-chips'
 import { useApp } from '@/lib/app-context'
+import { enqueue, isNetworkError } from '@/lib/outbox'
 import type { BootstrapData, CreateTxResult, TxDetail } from '@/lib/types'
 
 type Props = {
@@ -84,15 +85,35 @@ export function TransactionForm({ data, timezone, editing, onDone }: Props) {
       }
       if (editing) {
         await api.patch(`/transactions/${editing.id}`, payload)
-        return null as CreateTxResult | null
+        return null as (CreateTxResult & { queued?: boolean }) | null
       }
-      return api.post<CreateTxResult>('/transactions', payload)
+      try {
+        return await api.post<CreateTxResult & { queued?: boolean }>('/transactions', payload)
+      } catch (err) {
+        // Offline: keep it on this device and send it when the connection is back.
+        if (!isNetworkError(err) || amount == null) throw err
+        enqueue({
+          type,
+          amount,
+          walletId,
+          toWalletId: payload.toWalletId,
+          categoryId: payload.categoryId,
+          tagIds,
+          note,
+          occurredOn,
+        })
+        return { queued: true } as CreateTxResult & { queued?: boolean }
+      }
     },
     onSuccess: (res) => {
       queryClient.invalidateQueries()
       if (!editing) {
         resetForm()
-        pushToast('success', 'Tersimpan.')
+        pushToast(
+          res?.queued ? 'info' : 'success',
+          res?.queued ? 'Sedang offline. Disimpan di HP, dikirim otomatis saat online.' : 'Tersimpan.',
+        )
+        onDone?.()
         if (res?.budgetAlert) {
           const a = res.budgetAlert
           pushToast(
@@ -165,7 +186,7 @@ export function TransactionForm({ data, timezone, editing, onDone }: Props) {
               setType(t)
               setCategoryId(null)
             }}
-            className={`rounded-lg py-2 text-sm font-medium transition-colors ${
+            className={`rounded-lg py-2 text-sm font-medium min-h-10 transition-colors ${
               type === t ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
             }`}
           >

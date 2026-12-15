@@ -8,7 +8,8 @@ export interface ErrorBody {
   error: { code: ErrorCode; message: string; details?: unknown }
 }
 
-export const onError: ErrorHandler = (rawC, err) => {
+// Hono calls the handler as (err, c).
+export const onError: ErrorHandler = (err, rawC) => {
   const c = rawC as unknown as Context
   if (err instanceof AppError) {
     const body: ErrorBody = {

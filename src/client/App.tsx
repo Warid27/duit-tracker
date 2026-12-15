@@ -8,7 +8,9 @@ import { AppContext, type Toast } from '@/lib/app-context'
 import type { SessionUser } from '@/lib/types'
 import { Shell } from '@/components/layout/shell'
 import { AuthPage } from '@/pages/auth.page'
+import { BerandaPage } from '@/pages/beranda.page'
 import { CatatPage } from '@/pages/catat.page'
+import { TargetPage } from '@/pages/target.page'
 import { BukuPage } from '@/pages/buku.page'
 import { LaporanPage } from '@/pages/laporan.page'
 import { DompetPage } from '@/pages/dompet.page'
@@ -65,7 +67,9 @@ export function App() {
             {user ? (
               <>
                 <Route element={<Shell />}>
-                  <Route path="/" element={<CatatPage />} />
+                  <Route path="/" element={<BerandaPage />} />
+                  <Route path="/catat" element={<CatatPage />} />
+                  <Route path="/target" element={<TargetPage />} />
                   <Route path="/buku" element={<BukuPage />} />
                   <Route path="/laporan" element={<LaporanPage />} />
                   <Route path="/dompet" element={<DompetPage />} />
@@ -84,7 +88,7 @@ export function App() {
         </BrowserRouter>
 
         {/* Toasts */}
-        <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 mx-auto flex max-w-md flex-col gap-2 px-4">
+        <div className="pointer-events-none fixed inset-x-0 bottom-24 z-50 mx-auto flex max-w-md flex-col gap-2 px-4">
           {toasts.map((t) => (
             <div
               key={t.id}

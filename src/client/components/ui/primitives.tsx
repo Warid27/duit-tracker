@@ -15,9 +15,9 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
   const base =
-    'inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none min-h-11'
+    'inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none min-h-11'
   const styles: Record<ButtonVariant, string> = {
-    primary: 'bg-ink text-paper hover:bg-ink/90',
+    primary: 'bg-pine text-surface hover:bg-pine/90',
     secondary: 'bg-surface border border-line text-ink hover:bg-linen',
     ghost: 'text-ink hover:bg-linen',
     danger: 'bg-clay text-white hover:bg-clay/90',

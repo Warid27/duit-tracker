@@ -12,3 +12,4 @@ build/
 # Local env & logs
 .dev.vars
 *.log
+.wrangler/

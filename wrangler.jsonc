@@ -18,6 +18,9 @@
   // 17:00 UTC = 00:00 WIB (Asia/Jakarta)
   "triggers": { "crons": ["0 17 * * *"] },
 
+  // Workers AI (no API key; runs on the account's Workers AI free allocation).
+  "ai": { "binding": "AI" },
+
   "d1_databases": [
     {
       "binding": "DB",

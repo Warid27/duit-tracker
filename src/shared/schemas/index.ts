@@ -260,3 +260,58 @@ export const exportCsvQuerySchema = z.object({
   from: dateStringSchema.optional(),
   to: dateStringSchema.optional(),
 })
+
+// ---------------------------------------------------------------------------
+// AI (chat-to-track, receipt, insight)
+// ---------------------------------------------------------------------------
+
+export const aiParseSchema = z.object({
+  text: z.string().trim().min(1, 'Tulis dulu transaksinya.').max(1000, 'Maksimal 1000 karakter.'),
+})
+export type AiParseInput = z.infer<typeof aiParseSchema>
+
+/** Receipt photo as a data URI, already downscaled by the client (about 1 MB max). */
+export const aiReceiptSchema = z.object({
+  image: z
+    .string()
+    .max(1_500_000, 'Foto terlalu besar.')
+    .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/, 'Format foto tidak didukung.'),
+})
+export type AiReceiptInput = z.infer<typeof aiReceiptSchema>
+
+export const aiInsightQuerySchema = z.object({
+  month: monthStringSchema.optional(),
+  tone: z.enum(['santai', 'tegas', 'bijak']).default('santai'),
+})
+
+// ---------------------------------------------------------------------------
+// Savings goals ("Target")
+// ---------------------------------------------------------------------------
+
+export const createGoalSchema = z.object({
+  name: trimmedString(MIN_NAME_LENGTH, MAX_NAME_LENGTH, 'Nama target'),
+  targetAmount: moneyAmountSchema,
+  savedAmount: balanceSchema.default(0),
+  color: paletteColorSchema,
+  deadline: dateStringSchema.nullable().optional(),
+})
+export type CreateGoalInput = z.infer<typeof createGoalSchema>
+
+export const updateGoalSchema = z.object({
+  name: trimmedString(MIN_NAME_LENGTH, MAX_NAME_LENGTH, 'Nama target').optional(),
+  targetAmount: moneyAmountSchema.optional(),
+  color: paletteColorSchema.optional(),
+  deadline: dateStringSchema.nullable().optional(),
+  isArchived: z.boolean().optional(),
+})
+export type UpdateGoalInput = z.infer<typeof updateGoalSchema>
+
+/** Add (positive) or take out (negative) money from a goal. */
+export const contributeGoalSchema = z.object({
+  amount: z
+    .number({ message: 'Nominal harus angka.' })
+    .int('Nominal harus Rupiah utuh.')
+    .refine((n) => n !== 0, 'Nominal tidak boleh nol.')
+    .refine((n) => Math.abs(n) <= MAX_AMOUNT, 'Nominal terlalu besar.'),
+})
+export type ContributeGoalInput = z.infer<typeof contributeGoalSchema>

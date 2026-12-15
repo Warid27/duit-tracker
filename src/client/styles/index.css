@@ -1,37 +1,61 @@
-/* Japandi design tokens (spec 12) + base styles. Tailwind v4 via @theme. */
+/* duit. design tokens. Warm paper, pine ink, clay for money going out,
+   moss for money coming in. Tailwind v4 via @theme. */
 @import 'tailwindcss';
 @import '@fontsource-variable/fraunces';
 @import '@fontsource-variable/dm-sans';
 
 @theme {
-  /* Surfaces & ink */
-  --color-paper: #f7f4ee;
-  --color-card: #fffdf8;
-  --color-ink: #2b2a26;
-  --color-ink-soft: #6b675e;
-  --color-line: #e5dfd3;
+  /* Surfaces */
+  --color-paper: #f3efe6;
+  --color-surface: #fbf8f2;
+  --color-card: #fbf8f2;
+  --color-linen: #ebe5d8;
+  --color-line: #ddd5c5;
 
-  /* Accents */
-  --color-sage: #7d8f69;
-  --color-clay: #b5654a;
-  --color-ochre: #c9a24e;
-  --color-indigo: #4a5a78;
-  --color-wood: #9a7b5b;
-  --color-plum: #85607a;
-  --color-stone: #8c8880;
-  --color-sea: #6e8f8c;
+  /* Ink */
+  --color-ink: #1d2b25;
+  --color-ink-soft: #4b5751;
+  --color-muted: #6a726c;
+
+  /* Accent: pine is the one brand colour; everything else is data colour */
+  --color-pine: #2d5a45;
+  --color-pine-soft: #dfe8e1;
+
+  /* Data palette (category / wallet / goal colours, stored by name) */
+  --color-sage: #6f8a5e;
+  --color-clay: #b0573c;
+  --color-ochre: #b88a2e;
+  --color-indigo: #44587a;
+  --color-wood: #8f704f;
+  --color-plum: #7d5873;
+  --color-stone: #85817a;
+  --color-sea: #5f8582;
 
   /* Semantic */
-  --color-expense: #b5654a;
-  --color-income: #7d8f69;
-  --color-warning: #c9a24e;
+  --color-expense: #b0573c;
+  --color-income: #4f7a43;
+  --color-warning: #b88a2e;
 
   /* Fonts */
-  --font-heading: 'Fraunces Variable', serif;
-  --font-body: 'DM Sans Variable', sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-heading: 'Fraunces Variable', Georgia, serif;
+  --font-body: 'DM Sans Variable', system-ui, sans-serif;
 
   /* Radius */
   --radius-xl2: 1.25rem;
+}
+
+/* Named colours used through style={{ var(--c-name) }} for user-picked colours. */
+:root {
+  --c-sage: #6f8a5e;
+  --c-clay: #b0573c;
+  --c-ochre: #b88a2e;
+  --c-indigo: #44587a;
+  --c-wood: #8f704f;
+  --c-plum: #7d5873;
+  --c-stone: #85817a;
+  --c-sea: #5f8582;
+  color-scheme: light;
 }
 
 html {
@@ -39,12 +63,14 @@ html {
   background: var(--color-paper);
   color: var(--color-ink);
   -webkit-tap-highlight-color: transparent;
+  font-feature-settings: 'tnum' 1;
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-heading);
+  font-optical-sizing: auto;
 }
 
 body {
@@ -66,4 +92,26 @@ select,
 textarea {
   font-family: inherit;
   font-size: 16px; /* prevent iOS zoom */
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-pine);
+  outline-offset: 2px;
+}
+
+/* Respect the notch / home bar when installed as an app. */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
